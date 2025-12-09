@@ -1,0 +1,490 @@
+<section class="panel p-4 mb-4">
+  <div class="section-title">
+    <h3 class="mb-0 text-white">{{t "admin.console"}}</h3>
+  </div>
+  <p class="text-muted mb-2">{{t "admin.hello"}}, {{user.name}}. {{t "admin.restricted"}}</p>
+  {{#if message}}
+    <div class="alert alert-success">{{message}}</div>
+  {{/if}}
+  {{#if uploadedPath}}
+    <div class="alert alert-info mb-2">
+      {{t "admin.uploadedPath"}}: <code>{{uploadedPath}}</code> ({{t "admin.useInFields"}})
+    </div>
+  {{/if}}
+</section>
+
+<section class="panel p-4 mb-4">
+  <h5 class="text-white mb-3">{{t "admin.uploadTitle"}}</h5>
+  <form method="post" action="/admin/upload" enctype="multipart/form-data" class="row align-items-end">
+    <div class="form-group col-md-8">
+      <label class="text-muted">{{t "admin.chooseImage"}}</label>
+      <input class="form-control-file" type="file" name="image" accept="image/*" required>
+    </div>
+    <div class="form-group col-md-4">
+      <button class="btn btn-warning" type="submit">{{t "admin.uploadBtn"}}</button>
+    </div>
+    <div class="col-12 text-muted small">
+      {{t "admin.uploadHint"}}
+    </div>
+  </form>
+</section>
+
+<section class="panel p-4 mb-4">
+  <h5 class="text-white mb-3">{{t "admin.addStaff"}}</h5>
+  <form method="post" action="/admin/staff" class="row" enctype="multipart/form-data">
+    <div class="form-group col-md-4">
+      <label class="text-muted">{{t "admin.table.name"}}</label>
+      <input class="form-control" name="name" required>
+    </div>
+    <div class="form-group col-md-4">
+      <label class="text-muted">{{t "admin.table.role"}}</label>
+      <input class="form-control" name="role" required>
+    </div>
+    <div class="form-group col-md-4">
+      <label class="text-muted">{{t "admin.discipline"}}</label>
+      <input class="form-control" name="discipline">
+    </div>
+    <div class="form-group col-md-6">
+      <label class="text-muted">{{t "admin.bio"}}</label>
+      <textarea class="form-control" name="bio" rows="2"></textarea>
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "contact.labels.email"}}</label>
+      <input class="form-control" name="email">
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "admin.photoPath"}}</label>
+      <input class="form-control" name="photo" placeholder="/img/staff/photo.jpg">
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "admin.uploadPhoto"}}</label>
+      <input class="form-control-file" type="file" name="staff_photo" accept="image/*">
+    </div>
+    <div class="form-group col-md-4">
+      <label class="text-muted small">Name (uk)</label>
+      <input class="form-control" name="name_uk" placeholder="{{t 'admin.placeholder.ukAuto'}}">
+    </div>
+    <div class="form-group col-md-4">
+      <label class="text-muted small">Role (uk)</label>
+      <input class="form-control" name="role_uk" placeholder="{{t 'admin.placeholder.ukAuto'}}">
+    </div>
+    <div class="form-group col-md-4">
+      <label class="text-muted small">Discipline (uk)</label>
+      <input class="form-control" name="discipline_uk" placeholder="{{t 'admin.placeholder.ukAuto'}}">
+    </div>
+    <div class="form-group col-md-8">
+      <label class="text-muted small">Bio (uk)</label>
+      <input class="form-control" name="bio_uk" placeholder="{{t 'admin.placeholder.ukAuto'}}">
+    </div>
+    <div class="col-12">
+      <button class="btn btn-warning" type="submit">{{t "admin.addStaff"}}</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel p-4 mb-4">
+  <h5 class="text-white mb-3">{{t "admin.existingStaff"}}</h5>
+  <div class="table-responsive">
+    <table class="table table-striped table-bordered bg-white">
+      <thead>
+        <tr>
+          <th>{{t "admin.table.id"}}</th><th>{{t "admin.table.name"}}</th><th>{{t "admin.table.role"}}</th><th>{{t "admin.table.actions"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each staff}}
+          <tr>
+            <td>{{this.dbId}}</td>
+            <td>{{this.name}}</td>
+            <td>{{this.role}}</td>
+            <td>
+              <details>
+                <summary class="text-warning">{{t "admin.edit"}}</summary>
+                <form method="post" action="/admin/staff/{{this.dbId}}/edit" enctype="multipart/form-data" class="mt-2">
+                  <input type="hidden" name="photo" value="{{this.photo}}">
+                  <div class="form-row">
+                  <div class="form-group col-md-4"><input class="form-control" name="name" value="{{this.name}}" required></div>
+                  <div class="form-group col-md-4"><input class="form-control" name="role" value="{{this.role}}" required></div>
+                  <div class="form-group col-md-4"><input class="form-control" name="discipline" value="{{this.discipline}}"></div>
+                  </div>
+                  <div class="form-group"><textarea class="form-control" name="bio" rows="2">{{this.bio}}</textarea></div>
+                  <div class="form-row">
+                    <div class="form-group col-md-6"><input class="form-control" name="email" value="{{this.email}}"></div>
+                    <div class="form-group col-md-6"><input class="form-control" name="photo" placeholder="/img/staff/photo.jpg" value="{{this.photo}}"></div>
+                  </div>
+                    <div class="form-group"><input class="form-control-file" type="file" name="staff_photo" accept="image/*"></div>
+                    <button class="btn btn-sm btn-success" type="submit">{{t "btn.save"}}</button>
+                    <button class="btn btn-sm btn-danger" formaction="/admin/staff/{{this.dbId}}/delete" formmethod="post">{{t "btn.delete"}}</button>
+                </form>
+                <form method="post" action="/admin/translations" class="mt-2">
+                  <input type="hidden" name="entity_type" value="staff">
+                  <input type="hidden" name="entity_id" value="{{this.dbId}}">
+                  <div class="form-row">
+                    <div class="form-group col-md-6">
+                      <label class="text-muted small">Name (uk)</label>
+                      <input class="form-control" name="name_uk" value="{{tr "staff" this.dbId "name" "uk"}}">
+                    </div>
+                    <div class="form-group col-md-3">
+                      <label class="text-muted small">Role (uk)</label>
+                      <input class="form-control" name="role_uk" value="{{tr "staff" this.dbId "role" "uk"}}">
+                    </div>
+                    <div class="form-group col-md-3">
+                      <label class="text-muted small">Discipline (uk)</label>
+                      <input class="form-control" name="discipline_uk" value="{{tr "staff" this.dbId "discipline" "uk"}}">
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label class="text-muted small">Bio (uk)</label>
+                      <input class="form-control" name="bio_uk" value="{{tr "staff" this.dbId "bio" "uk"}}">
+                    </div>
+                  </div>
+                  <button class="btn btn-sm btn-info" type="submit">{{t "admin.saveTranslations"}}</button>
+                </form>
+              </details>
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel p-4 mb-4">
+  <h5 class="text-white mb-3">{{t "nav.events"}}</h5>
+  <p class="text-muted mb-2">{{t "events.subtitle"}}</p>
+  <form method="post" action="/admin/events" enctype="multipart/form-data" class="mb-3 row">
+    <div class="form-group col-md-6">
+      <label class="text-muted">{{t "admin.table.title"}}</label>
+      <input class="form-control" name="title" required placeholder="Event title (EN)">
+      <small class="text-muted">Public title shown on the events page.</small>
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "admin.startDate"}}</label>
+      <input class="form-control" name="start_date" placeholder="2025-12-01">
+      <small class="text-muted">YYYY-MM-DD (first day of the event).</small>
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "admin.endDate"}}</label>
+      <input class="form-control" name="end_date" placeholder="2025-12-01">
+      <small class="text-muted">YYYY-MM-DD (last day, optional).</small>
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "events.author"}}</label>
+      <div class="d-flex">
+        <select class="form-control mr-2" id="author-select-new">
+          <option value="">{{t "admin.none"}}</option>
+          {{#each staff}}
+            <option value="{{this.name}}">{{this.name}}</option>
+          {{/each}}
+        </select>
+        <input class="form-control" id="author-input-new" name="author" placeholder="Curator / artist / organizer">
+      </div>
+      <small class="text-muted">{{t "events.author"}}: choose staff or type a name.</small>
+    </div>
+    <div class="form-group col-md-12">
+      <label class="text-muted">{{t "admin.description"}}</label>
+      <textarea class="form-control" name="description" rows="2" placeholder="Short teaser shown in lists"></textarea>
+    </div>
+    <div class="form-group col-md-12">
+      <label class="text-muted">{{t "admin.contentEn"}}</label>
+      <textarea class="form-control" name="content" rows="4" placeholder="Full event body / details"></textarea>
+    </div>
+    <div class="form-group col-md-4">
+      <label class="text-muted">{{t "admin.imagePath"}}</label>
+      <input class="form-control" name="image" placeholder="/img/events/photo.jpg">
+      <small class="text-muted">Path to cover image. Upload below to auto-fill.</small>
+    </div>
+    <div class="form-group col-md-4">
+      <label class="text-muted">{{t "admin.uploadMainImage"}}</label>
+      <input class="form-control-file" type="file" name="event_image" accept="image/*">
+    </div>
+    <div class="form-group col-md-6">
+      <label class="text-muted small">Title (uk)</label>
+      <input class="form-control" name="title_uk" placeholder="{{t 'admin.placeholder.ukAuto'}}">
+    </div>
+    <div class="form-group col-md-6">
+      <label class="text-muted small">Description (uk)</label>
+      <input class="form-control" name="description_uk" placeholder="{{t 'admin.placeholder.ukAuto'}}">
+    </div>
+    <div class="form-group col-md-12">
+      <label class="text-muted small">Content (uk)</label>
+      <textarea class="form-control" name="content_uk" rows="3" placeholder="{{t 'admin.placeholder.ukAuto'}}"></textarea>
+    </div>
+    <div class="col-12">
+      <button class="btn btn-warning" type="submit">{{t "admin.addExhibit"}}</button>
+    </div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-striped table-bordered bg-white">
+      <thead>
+        <tr>
+          <th>{{t "admin.table.title"}}</th>
+          <th>{{t "events.starts"}}</th>
+          <th>{{t "events.author"}}</th>
+          <th>{{t "events.readMore"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each events}}
+          <tr>
+            <td>{{this.title}}</td>
+            <td>{{this.start_date}}{{#if this.end_date}} – {{this.end_date}}{{/if}}</td>
+            <td>{{this.author}}</td>
+            <td>
+              <details>
+                <summary class="text-warning">{{t "admin.edit"}}</summary>
+                <form method="post" action="/admin/events/{{this.slug}}/edit" enctype="multipart/form-data" class="mt-2">
+                  <div class="form-row">
+                    <div class="form-group col-md-6">
+                      <label class="text-muted small">Title (EN)</label>
+                      <input class="form-control" name="title" value="{{this.title}}" required>
+                    </div>
+                    <div class="form-group col-md-3">
+                      <label class="text-muted small">{{t "admin.startDate"}}</label>
+                      <input class="form-control" name="start_date" value="{{this.start_date}}" placeholder="YYYY-MM-DD">
+                    </div>
+                    <div class="form-group col-md-3">
+                      <label class="text-muted small">{{t "admin.endDate"}}</label>
+                      <input class="form-control" name="end_date" value="{{this.end_date}}" placeholder="YYYY-MM-DD">
+                    </div>
+                    <div class="form-group col-md-3">
+                      <label class="text-muted small">{{t "events.author"}}</label>
+                      <div class="d-flex">
+                        <select class="form-control mr-2 author-select-edit">
+                          <option value="">{{t "admin.none"}}</option>
+                          {{#each ../staff}}
+                            <option value="{{this.name}}" {{#if (eq this.name ../../this.author)}}selected{{/if}}>{{this.name}}</option>
+                          {{/each}}
+                        </select>
+                        <input class="form-control author-input-edit" name="author" value="{{this.author}}" placeholder="Curator / artist / organizer">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="text-muted small">{{t "admin.description"}}</label>
+                    <textarea class="form-control" name="description" rows="2" placeholder="Short teaser shown in lists">{{this.description}}</textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="text-muted small">{{t "admin.contentEn"}}</label>
+                    <textarea class="form-control" name="content" rows="3" placeholder="Full event body / details">{{this.content}}</textarea>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group col-md-12">
+                      <label class="text-muted small">{{t "admin.imagePath"}}</label>
+                      <input class="form-control" name="image" value="{{this.image}}" placeholder="/img/events/photo.jpg">
+                      <small class="text-muted">Path to cover image. Upload below to replace.</small>
+                    </div>
+                  </div>
+                  <div class="form-group"><input class="form-control-file" type="file" name="event_image" accept="image/*"></div>
+                  <div class="form-row">
+                    <div class="form-group col-md-6">
+                      <label class="text-muted small">Title (uk)</label>
+                      <input class="form-control" name="title_uk" value="{{tr "events" this.slug "title" "uk"}}" placeholder="{{t 'admin.placeholder.ukAuto'}}">
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label class="text-muted small">Description (uk)</label>
+                      <input class="form-control" name="description_uk" value="{{tr "events" this.slug "description" "uk"}}" placeholder="{{t 'admin.placeholder.ukAuto'}}">
+                      <small class="text-muted">Short teaser in Ukrainian.</small>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="text-muted small">Content (uk)</label>
+                    <textarea class="form-control" name="content_uk" rows="2" placeholder="{{t 'admin.placeholder.ukAuto'}}">{{tr "events" this.slug "content" "uk"}}</textarea>
+                    <small class="text-muted">Full event body in Ukrainian (optional).</small>
+                  </div>
+                  <button class="btn btn-sm btn-success" type="submit">{{t "btn.save"}}</button>
+                  <button class="btn btn-sm btn-danger" formaction="/admin/events/{{this.slug}}/delete" formmethod="post">{{t "btn.delete"}}</button>
+                </form>
+              </details>
+              <a class="text-warning d-block mt-1" href="/events/{{this.slug}}">{{t "events.readMore"}}</a>
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel p-4 mb-4">
+  <h5 class="text-white mb-3">{{t "tours.admin.guidesTitle"}}</h5>
+  <p class="text-muted mb-2">{{t "tours.admin.guidesSubtitle"}}</p>
+  <form method="post" action="/admin/guides" class="row align-items-end mb-3">
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "admin.table.name"}}</label>
+      <input class="form-control" name="name" required>
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "tours.admin.nameUk"}}</label>
+      <input class="form-control" name="name_uk" placeholder="{{t 'admin.placeholder.ukAuto'}}">
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "tours.guide"}}</label>
+      <input class="form-control" name="focus" placeholder="Focus / specialty">
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "tours.admin.focusUk"}}</label>
+      <input class="form-control" name="focus_uk" placeholder="{{t 'admin.placeholder.ukAuto'}}">
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "tours.admin.days"}}</label>
+      <input class="form-control" name="days" placeholder="Tuesday,Thursday,Saturday">
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "tours.admin.slots"}}</label>
+      <input class="form-control" name="slots" placeholder="10:00,12:00,14:00,16:00">
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "tours.admin.languages"}}</label>
+      <input class="form-control" name="languages" placeholder="English,Українська">
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "admin.imagePath"}}</label>
+      <input class="form-control" name="photo" placeholder="/img/staff/photo.jpg">
+    </div>
+    <div class="col-12 mt-2">
+      <button class="btn btn-warning" type="submit">{{t "admin.addStaff"}}</button>
+    </div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-striped table-bordered bg-white">
+      <thead>
+        <tr>
+          <th>{{t "admin.table.id"}}</th>
+          <th>{{t "admin.table.name"}}</th>
+          <th>{{t "tours.guide"}}</th>
+          <th>{{t "tours.admin.days"}}</th>
+          <th>{{t "tours.admin.slots"}}</th>
+          <th>{{t "tours.admin.languages"}}</th>
+          <th>{{t "admin.table.actions"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each guides}}
+          <tr>
+            <td>{{this.id}}</td>
+            <td>{{this.name}}</td>
+            <td>{{this.focus}}</td>
+            <td>{{#each this.availability.days}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</td>
+            <td>{{#each this.availability.slots}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</td>
+            <td>{{#each this.languages}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</td>
+            <td>
+              <details>
+                <summary class="text-warning">{{t "admin.edit"}}</summary>
+                <form method="post" action="/admin/guides/{{this.id}}/edit" class="mt-2">
+                  <div class="form-row">
+                    <div class="form-group col-md-4"><input class="form-control" name="name" value="{{this.name_raw}}" placeholder="Name"></div>
+                    <div class="form-group col-md-4"><input class="form-control" name="focus" value="{{this.focus_raw}}" placeholder="Focus"></div>
+                    <div class="form-group col-md-4"><input class="form-control" name="languages" value="{{#each this.languages}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}" placeholder="English,Українська"></div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group col-md-6"><input class="form-control" name="days" value="{{#each this.availability.days}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}" placeholder="Tuesday,Thursday"></div>
+                    <div class="form-group col-md-6"><input class="form-control" name="slots" value="{{#each this.availability.slots}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}" placeholder="10:00,12:00"></div>
+                  </div>
+                  <div class="form-group"><input class="form-control" name="photo" value="{{this.availability.photo}}" placeholder="/img/staff/photo.jpg"></div>
+                  <div class="form-row">
+                    <div class="form-group col-md-6"><input class="form-control" name="name_uk" value="{{tr "tour_guides" this.id "name" "uk"}}" placeholder="{{t 'admin.placeholder.ukAuto'}}"></div>
+                    <div class="form-group col-md-6"><input class="form-control" name="focus_uk" value="{{tr "tour_guides" this.id "focus" "uk"}}" placeholder="{{t 'admin.placeholder.ukAuto'}}"></div>
+                  </div>
+                  <button class="btn btn-sm btn-success" type="submit">{{t "btn.save"}}</button>
+                  <button class="btn btn-sm btn-danger" formaction="/admin/guides/{{this.id}}/delete" formmethod="post" onsubmit="return confirm('Delete this guide?');">{{t "btn.delete"}}</button>
+                </form>
+              </details>
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel p-4 mb-4">
+  <h5 class="text-white mb-3">{{t "tours.admin.title"}}</h5>
+  <p class="text-muted mb-2">{{t "tours.admin.subtitle"}}</p>
+  <div class="table-responsive">
+    <table class="table table-striped table-bordered bg-white">
+      <thead>
+        <tr>
+          <th>{{t "admin.table.id"}}</th>
+          <th>{{t "tours.guide"}}</th>
+          <th>{{t "tours.date"}}</th>
+          <th>{{t "tours.time"}}</th>
+          <th>{{t "contact.labels.name"}}</th>
+          <th>{{t "contact.labels.email"}}</th>
+          <th>{{t "tours.notes"}}</th>
+          <th>{{t "admin.table.actions"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each tours}}
+          <tr>
+            <td>{{this.id}}</td>
+            <td>{{this.guide_name}}</td>
+            <td>{{this.date}}</td>
+            <td>{{this.time}}</td>
+            <td>{{this.name}}</td>
+            <td>{{this.email}}</td>
+            <td>{{this.notes}}</td>
+            <td>
+              <form method="post" action="/admin/tours/{{this.id}}/delete" onsubmit="return confirm('Delete this booking?');">
+                <button class="btn btn-sm btn-danger" type="submit">{{t "btn.delete"}}</button>
+              </form>
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel p-4 mb-4">
+  <h5 class="text-white mb-3">{{t "admin.translationTitle"}}</h5>
+  <form method="post" action="/admin/translations" class="row">
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "admin.entityType"}}</label>
+      <select class="form-control" name="entity_type" required>
+        <option value="events">{{t "nav.events"}}</option>
+        <option value="staff">{{t "admin.addStaff"}}</option>
+        <option value="museum_info">{{t "nav.about"}}</option>
+      </select>
+    </div>
+    <div class="form-group col-md-3">
+      <label class="text-muted">{{t "admin.entityId"}}</label>
+      <input class="form-control" name="entity_id" placeholder="slug or ID" required>
+    </div>
+    <div class="form-group col-md-2">
+      <label class="text-muted">{{t "admin.field"}}</label>
+      <input class="form-control" name="field" placeholder="title, description, name, mission" required>
+    </div>
+    <div class="form-group col-md-2">
+      <label class="text-muted">{{t "admin.langField"}}</label>
+      <select class="form-control" name="lang" required>
+        <option value="uk">uk</option>
+        <option value="en">en</option>
+      </select>
+    </div>
+    <div class="form-group col-md-12">
+      <label class="text-muted">{{t "admin.translatedValue"}}</label>
+      <textarea class="form-control" name="value" rows="2" required></textarea>
+    </div>
+    <div class="col-12">
+      <button class="btn btn-warning" type="submit">{{t "admin.addTranslation"}}</button>
+    </div>
+  </form>
+</section>
+
+<script>
+  (function() {
+    const selectNew = document.getElementById("author-select-new");
+    const inputNew = document.getElementById("author-input-new");
+    if (selectNew && inputNew) {
+      selectNew.addEventListener("change", () => {
+        if (selectNew.value) inputNew.value = selectNew.value;
+      });
+    }
+    document.querySelectorAll(".author-select-edit").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const input = sel.parentElement.querySelector(".author-input-edit");
+        if (input) input.value = sel.value;
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,76 @@
+<section class="hero p-4 p-md-5 mb-4 panel">
+  <div class="row align-items-center">
+    <div class="col-md-6">
+      <p class="badge-soft d-inline-flex align-items-center mb-3">{{t "home.hero.badge"}}</p>
+      <h1 class="display-4 text-white">{{siteTitle}}</h1>
+      <p class="lead text-light">{{intro}}</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-warning mt-3 mr-2" href="/visit">{{t "home.hero.cta.visit"}}</a>
+        <a class="btn btn-outline-light mt-3" href="/events">{{t "nav.events"}}</a>
+      </div>
+    </div>
+    <div class="col-md-6 mt-4 mt-md-0">
+      <div class="panel p-3">
+        <img class="gallery-img" src="{{heroImage}}" alt="Museum hero image">
+        <div class="mt-3 text-muted">{{t "home.hero.programs"}}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel p-4 mb-4">
+  <div class="section-title">
+    <h3 class="mb-0 text-white">{{t "nav.events"}}</h3>
+  </div>
+  <div class="row">
+    {{#if events.length}}
+      {{#each events}}
+        <div class="col-md-4 mb-3">
+          <div class="panel p-3 h-100">
+            <img class="gallery-img mb-3" src="{{this.image}}" alt="{{this.title}}">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="badge-soft">{{t "nav.events"}}</span>
+              <small class="text-muted">
+                {{t "events.starts"}}: {{this.start_date}}
+                {{#if this.end_date}} · {{t "events.ends"}}: {{this.end_date}}{{/if}}
+              </small>
+            </div>
+            <h5 class="text-white">{{this.title}}</h5>
+            <p class="text-muted small mb-2">{{this.description}}</p>
+            <a class="stretched-link text-warning" href="/events/{{this.slug}}">{{t "events.readMore"}}</a>
+          </div>
+        </div>
+      {{/each}}
+    {{else}}
+      <div class="col-12 text-muted">{{t "home.noUpcoming"}}</div>
+    {{/if}}
+  </div>
+</section>
+
+<section class="panel p-4 mb-5">
+  <div class="section-title">
+    <h4 class="mb-0 text-white">{{t "home.visitor"}}</h4>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <h5 class="text-white">{{t "home.hours"}}</h5>
+      <ul class="list-unstyled mb-0 text-muted">
+        {{#each visitorInfo.hours}}
+          <li>{{this.days}} · {{this.time}}</li>
+        {{/each}}
+      </ul>
+    </div>
+    <div class="col-md-4">
+      <h5 class="text-white">{{t "home.address"}}</h5>
+      <p class="text-muted mb-0">{{museumInfo.address}}</p>
+    </div>
+    <div class="col-md-4">
+      <h5 class="text-white">{{t "home.tickets"}}</h5>
+      <p class="text-muted mb-0">
+        {{#each visitorInfo.tickets}}
+          {{this.type}} {{this.price}}{{#unless @last}} · {{/unless}}
+        {{/each}}
+      </p>
+    </div>
+  </div>
+</section>

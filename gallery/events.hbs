@@ -1,0 +1,108 @@
+<section class="panel p-4 mb-4">
+  <div class="section-title">
+    <h3 class="mb-0 text-white">{{t "nav.events"}}</h3>
+  </div>
+  <p class="text-muted mb-2">{{t "events.subtitle"}}</p>
+</section>
+
+<section class="panel p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0 text-white">{{t "events.current"}}</h4>
+    <span class="badge-soft">{{t "events.current"}}</span>
+  </div>
+  {{#if groups.current.length}}
+    <div class="row">
+      {{#each groups.current}}
+        <div class="col-md-4 mb-4">
+          <div class="panel p-3 h-100">
+            <img class="gallery-img mb-3" src="{{this.image}}" alt="{{this.title}}">
+            <h5 class="text-white">{{this.title}}</h5>
+            <p class="text-muted small mb-1">
+              {{#if this.start_date}}{{t "events.starts"}}: {{this.start_date}}{{/if}}
+              {{#if this.end_date}} · {{t "events.ends"}}: {{this.end_date}}{{/if}}
+              {{#if this.authorDisplay}} · {{t "events.author"}}:
+                {{#if this.authorLink}}
+                  <a class="text-warning" href="{{this.authorLink}}">{{this.authorDisplay}}</a>
+                {{else}}
+                  {{this.authorDisplay}}
+                {{/if}}
+              {{/if}}
+            </p>
+            <p class="text-muted small">{{this.description}}</p>
+            <a class="text-warning" href="/events/{{this.slug}}">{{t "events.readMore"}}</a>
+          </div>
+        </div>
+      {{/each}}
+    </div>
+  {{else}}
+    <p class="text-muted mb-0">{{t "events.noCurrent"}}</p>
+  {{/if}}
+</section>
+
+<section class="panel p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0 text-white">{{t "events.upcoming"}}</h4>
+    <span class="badge-soft">{{t "events.upcoming"}}</span>
+  </div>
+  {{#if groups.upcoming.length}}
+    <div class="row">
+      {{#each groups.upcoming}}
+        <div class="col-md-4 mb-4">
+          <div class="panel p-3 h-100">
+            <img class="gallery-img mb-3" src="{{this.image}}" alt="{{this.title}}">
+            <h5 class="text-white">{{this.title}}</h5>
+            <p class="text-muted small mb-1">
+              {{#if this.start_date}}{{t "events.starts"}}: {{this.start_date}}{{/if}}
+              {{#if this.end_date}} · {{t "events.ends"}}: {{this.end_date}}{{/if}}
+              {{#if this.authorDisplay}} · {{t "events.author"}}:
+                {{#if this.authorLink}}
+                  <a class="text-warning" href="{{this.authorLink}}">{{this.authorDisplay}}</a>
+                {{else}}
+                  {{this.authorDisplay}}
+                {{/if}}
+              {{/if}}
+            </p>
+            <p class="text-muted small">{{this.description}}</p>
+            <a class="text-warning" href="/events/{{this.slug}}">{{t "events.readMore"}}</a>
+          </div>
+        </div>
+      {{/each}}
+    </div>
+  {{else}}
+    <p class="text-muted mb-0">{{t "events.noUpcoming"}}</p>
+  {{/if}}
+</section>
+
+<section class="panel p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0 text-white">{{t "events.past"}}</h4>
+    <span class="badge-soft">{{t "events.past"}}</span>
+  </div>
+  {{#if groups.past.length}}
+    <div class="row">
+      {{#each groups.past}}
+        <div class="col-md-4 mb-4">
+          <div class="panel p-3 h-100">
+            <img class="gallery-img mb-3" src="{{this.image}}" alt="{{this.title}}">
+            <h5 class="text-white">{{this.title}}</h5>
+            <p class="text-muted small mb-1">
+              {{#if this.start_date}}{{t "events.starts"}}: {{this.start_date}}{{/if}}
+              {{#if this.end_date}} · {{t "events.ends"}}: {{this.end_date}}{{/if}}
+              {{#if this.authorDisplay}} · {{t "events.author"}}:
+                {{#if this.authorLink}}
+                  <a class="text-warning" href="{{this.authorLink}}">{{this.authorDisplay}}</a>
+                {{else}}
+                  {{this.authorDisplay}}
+                {{/if}}
+              {{/if}}
+            </p>
+            <p class="text-muted small">{{this.description}}</p>
+            <a class="text-warning" href="/events/{{this.slug}}">{{t "events.readMore"}}</a>
+          </div>
+        </div>
+      {{/each}}
+    </div>
+  {{else}}
+    <p class="text-muted mb-0">{{t "events.noPast"}}</p>
+  {{/if}}
+</section>

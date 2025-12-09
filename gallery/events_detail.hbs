@@ -1,0 +1,47 @@
+{{#if notFound}}
+  <section class="panel p-4">
+    <h3 class="text-white">{{t "events.notFound"}}</h3>
+    <p class="text-muted">{{t "events.notFound.desc"}} <a href="/events" class="text-warning">{{t "nav.events"}}</a>.</p>
+  </section>
+{{else}}
+  <section class="panel p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <p class="badge-soft mb-2">{{t "nav.events"}}</p>
+        <h2 class="text-white">{{event.title}}</h2>
+        {{#if event.start_date}}
+          <p class="text-muted small mb-1">
+            {{t "events.starts"}}: {{event.start_date}}
+            {{#if event.end_date}} · {{t "events.ends"}}: {{event.end_date}}{{/if}}
+          </p>
+        {{/if}}
+        {{#if event.authorDisplay}}
+          <p class="text-muted small mb-0">{{t "events.author"}}:
+            {{#if event.authorLink}}
+              <a class="text-warning" href="{{event.authorLink}}">{{event.authorDisplay}}</a>
+            {{else}}
+              {{event.authorDisplay}}
+            {{/if}}
+          </p>
+        {{/if}}
+      </div>
+      <a class="btn btn-outline-light" href="/events">{{t "nav.events"}}</a>
+    </div>
+  </section>
+
+  <section class="panel p-4 mb-4">
+    <div class="row">
+      <div class="col-md-7 mb-3 mb-md-0">
+        <img class="event-cover mb-3" src="{{event.image}}" alt="{{event.title}}">
+      </div>
+      <div class="col-md-5">
+        <div class="panel p-3 h-100">
+          <h5 class="mb-3 text-white">{{t "events.details"}}</h5>
+          {{#each (splitLines event.content)}}
+            <p class="text-muted small mb-2">{{this}}</p>
+          {{/each}}
+        </div>
+      </div>
+    </div>
+  </section>
+{{/if}}

@@ -1,0 +1,60 @@
+<section class="panel p-4 mb-4">
+  <div class="section-title">
+    <h3 class="mb-0 text-white">{{t "visit.title"}}</h3>
+  </div>
+  <p class="text-muted mb-2">{{t "visit.plan"}}</p>
+</section>
+
+<div class="row">
+  <div class="col-md-4 mb-4">
+    <div class="panel p-3 h-100">
+      <h5 class="text-white">{{t "visit.hours"}}</h5>
+      <ul class="list-unstyled text-muted mb-0">
+        {{#each visitorInfo.hours}}
+          <li>{{this.days}} · {{this.time}}</li>
+        {{/each}}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-4 mb-4">
+    <div class="panel p-3 h-100">
+      <h5 class="text-white">{{t "visit.tickets"}}</h5>
+      <ul class="list-unstyled text-muted mb-0">
+        {{#each visitorInfo.tickets}}
+          <li>{{this.type}} — {{this.price}}</li>
+        {{/each}}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-4 mb-4">
+    <div class="panel p-3 h-100">
+      <h5 class="text-white">{{t "visit.address"}}</h5>
+      <p class="text-muted mb-1">
+        {{visitorInfo.address}}
+        {{#if visitorInfo.mapLink}}
+          · <a class="text-warning" href="{{visitorInfo.mapLink}}" target="_blank" rel="noopener noreferrer">{{t "visit.viewMap"}}</a>
+        {{/if}}
+      </p>
+    </div>
+  </div>
+</div>
+
+<section class="panel p-4 mb-4">
+  <div class="row">
+    <div class="col-md-6">
+      <h5 class="text-white">{{t "visit.access"}}</h5>
+      <p class="text-muted">{{visitorInfo.access}}</p>
+    </div>
+    <div class="col-md-6">
+      <h5 class="text-white">{{t "visit.transport"}}</h5>
+      <p class="text-muted mb-2">{{visitorInfo.transport}}</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel p-4 mb-5">
+  <h5 class="text-white mb-2">{{t "visit.helpTitle"}}</h5>
+  <p class="text-muted mb-1">{{t "visit.helpEmail"}} {{museumInfo.contactEmail}}</p>
+  <p class="text-muted mb-2">{{t "visit.helpPhone"}} {{museumInfo.phone}}</p>
+  <small class="text-muted d-block">{{t "visit.helpNote"}}</small>
+</section>

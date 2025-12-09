@@ -1,0 +1,378 @@
+<section class="panel p-4 mb-4">
+  <div class="section-title">
+    <h3 class="mb-0 text-white">{{t "tours.title"}}</h3>
+  </div>
+  <p class="text-muted mb-2">{{t "tours.subtitle"}}</p>
+  {{#if nextAvailable}}
+    <div class="badge-soft d-inline-block mt-2">{{t "tours.nextAvailability"}}: {{nextAvailable.date}} · {{nextAvailable.time}}</div>
+  {{/if}}
+</section>
+
+<section class="panel p-4 mb-4" id="tour-cal">
+  <form class="row" method="post" action="/tours" id="tour-form">
+    <div class="form-group col-md-4">
+      <label class="text-muted">{{t "tours.guide"}}</label>
+      <select class="form-control" name="guide_id" id="tour-guide" required>
+        <option value="">{{t "tours.selectGuide"}}</option>
+        {{#each guides}}
+          <option value="{{this.id}}" {{#if (eq this.id ../selectedGuideId)}}selected{{/if}}>{{this.name}} — {{this.focus}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="form-group col-md-4">
+      <label class="text-muted">{{t "tours.date"}}</label>
+      <div class="selected-pill" id="selected-date">{{t "tours.selectTime"}}</div>
+      <input type="hidden" name="date" id="tour-date" required>
+    </div>
+    <div class="form-group col-md-4">
+      <label class="text-muted">{{t "tours.time"}}</label>
+      <div class="selected-pill" id="selected-time">{{t "tours.selectTime"}}</div>
+      <input type="hidden" name="time" id="tour-time" required>
+    </div>
+    <div class="form-group col-md-6">
+      <label class="text-muted">{{t "contact.labels.name"}}</label>
+      <input class="form-control" name="name" placeholder="{{t 'tours.placeholder.name'}}" required>
+    </div>
+    <div class="form-group col-md-6">
+      <label class="text-muted">{{t "contact.labels.email"}}</label>
+      <input class="form-control" type="email" name="email" placeholder="you@example.com" required>
+    </div>
+    <div class="form-group col-md-12">
+      <label class="text-muted">{{t "tours.notes"}}</label>
+      <textarea class="form-control" name="notes" rows="2" placeholder="{{t 'tours.placeholder.notes'}}"></textarea>
+    </div>
+    <div class="col-12 mb-3">
+      <div class="section-title mt-3">
+        <h5 class="mb-0 text-white">{{t "tours.availability"}}</h5>
+      </div>
+      <div class="d-flex align-items-center flex-wrap mb-3">
+        <span class="badge badge-available mr-2">{{t "tours.legend.available"}}</span>
+        <span class="badge badge-booked mr-2">{{t "tours.legend.booked"}}</span>
+        <span class="badge badge-off">{{t "tours.legend.off"}}</span>
+      </div>
+      <p class="text-muted small mb-3">{{t "tours.durationNote"}}</p>
+  <div class="row">
+    <div class="col-lg-12">
+          <div class="calendar-head d-flex align-items-center justify-content-between mb-2">
+            <button type="button" class="btn btn-outline-light btn-sm" id="month-prev">‹</button>
+            <div class="font-weight-bold" id="month-label"></div>
+            <button type="button" class="btn btn-outline-light btn-sm" id="month-next">›</button>
+          </div>
+          <div class="weekday-row" id="weekday-row">
+            <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+          </div>
+          <div class="calendar-grid" id="tour-dates"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <button class="btn btn-warning" type="submit">{{t "tours.submit"}}</button>
+    </div>
+  </form>
+</section>
+<div id="tour-error" class="text-danger small mb-3" style="display:none;"></div>
+
+{{#if confirmation}}
+  <section class="panel p-4">
+    <h5 class="text-white mb-2">{{t "tours.confirmed"}}</h5>
+    <p class="text-muted mb-0">{{confirmation}}</p>
+  </section>
+{{/if}}
+
+<div class="modal fade" id="confirmModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{t "tours.confirmed"}}</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-2">{{t "tours.confirmationBody"}}</p>
+        <p class="text-muted small mb-0">{{t "tours.confirmationEmail"}}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-warning" data-dismiss="modal">{{t "tours.confirmationClose"}}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="slotModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{t "tours.selectTime"}}</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="modal-date" class="text-muted mb-2"></div>
+        <div class="time-grid" id="modal-slots"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.TOUR_GRID = {{{gridJson}}};
+  window.INITIAL_DATE = "{{initialDate}}";
+  window.TOUR_CONFIRM = "{{confirmation}}";
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const guideSelect = document.getElementById("tour-guide");
+    const labelAvail = '{{t "tours.available"}}';
+    const labelBooked = '{{t "tours.booked"}}';
+    const labelSelect = '{{t "tours.selectTime"}}';
+    const labelClosed = '{{t "tours.closed"}}';
+    const labelOff = '{{t "tours.off"}}';
+    const labelPast = '{{t "tours.past"}}';
+    if (guideSelect) {
+      guideSelect.addEventListener("change", function (e) {
+        const params = new URLSearchParams();
+        params.set("guide", e.target.value);
+        window.location.href = "/tours?" + params.toString();
+      });
+    }
+
+    const calEl = document.getElementById("tour-cal");
+    const dateList = document.getElementById("tour-dates");
+    const dateInput = document.getElementById("tour-date");
+    const timeInput = document.getElementById("tour-time");
+    const selectedDateLabel = document.getElementById("selected-date");
+    const selectedTimeLabel = document.getElementById("selected-time");
+    const monthLabelEl = document.getElementById("month-label");
+    const prevBtn = document.getElementById("month-prev");
+    const nextBtn = document.getElementById("month-next");
+    const modal = $('#slotModal');
+    const modalSlots = document.getElementById("modal-slots");
+    const modalDate = document.getElementById("modal-date");
+
+    if (!calEl || !dateList) return;
+    let grid = Array.isArray(window.TOUR_GRID) ? window.TOUR_GRID : [];
+    const gridMap = {};
+    grid.forEach((g) => {
+      // ensure cells with booked slots are counted after possible cache
+      const availableCount = (g.cells || []).filter(c => c.state === "available").length;
+      gridMap[g.date] = { ...g, available: availableCount };
+    });
+
+    // Precompute available counts
+    grid = grid.map(g => {
+      const availableCount = (g.cells || []).filter(c => c.state === "available").length;
+      return { ...g, available: availableCount };
+    });
+
+    function showModalFor(date) {
+      const entry = grid.find(g => g.date === date);
+      if (!entry) return;
+      modalDate.textContent = date;
+      const btns = (entry.cells || []).map(cell => {
+        const state = cell.state;
+        if (state === "available") {
+          return `<button type="button" class="time-pill time-pill-available" data-time="${cell.slot}">${cell.slot}</button>`;
+        }
+        if (state === "booked") {
+          return `<span class="time-pill time-pill-booked">${cell.slot} · ${labelBooked}</span>`;
+        }
+        if (state === "closed") {
+          return `<span class="time-pill time-pill-closed">${cell.slot} · ${labelClosed}</span>`;
+        }
+        if (state === "past") {
+          return `<span class="time-pill time-pill-off">${cell.slot} · ${labelPast}</span>`;
+        }
+        return `<span class="time-pill time-pill-off">${cell.slot} · ${labelOff}</span>`;
+      }).join("");
+      modalSlots.innerHTML = btns || `<p class="text-muted mb-0">${labelBooked}.</p>`;
+      modalSlots.querySelectorAll("button.time-pill-available").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          timeInput.value = btn.dataset.time;
+          selectedTimeLabel.textContent = btn.dataset.time;
+          modal.modal('hide');
+        });
+      });
+      modal.modal('show');
+    }
+
+    // Month navigation data
+    let currentMonthIndex = 0;
+    const months = Array.from(
+      new Set(
+        grid.map(g => {
+          const d = new Date(g.date + "T00:00:00");
+          return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, "0")}`;
+        })
+      )
+    ).sort();
+
+    function monthLabel(key) {
+      const [y, m] = key.split("-").map(Number);
+      const d = new Date(y, m - 1, 1);
+      return d.toLocaleDateString("{{lang}}", { month: "long", year: "numeric" });
+    }
+
+    function renderMonth() {
+      const monthKey = months[currentMonthIndex];
+      if (!monthKey) return;
+      const [year, mon] = monthKey.split("-").map(Number);
+      monthLabelEl.textContent = monthLabel(monthKey);
+      dateList.innerHTML = "";
+      const monthStart = new Date(Date.UTC(year, mon - 1, 1));
+      const offset = (monthStart.getUTCDay() + 6) % 7; // Monday = 0, Sunday = 6
+      for (let i = 0; i < offset; i++) {
+        const spacer = document.createElement("div");
+        spacer.className = "date-pill placeholder";
+        spacer.setAttribute("aria-hidden", "true");
+        dateList.appendChild(spacer);
+      }
+      const daysInMonth = new Date(Date.UTC(year, mon, 0)).getUTCDate();
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(mon).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const entry = gridMap[iso];
+        const weekday = new Date(Date.UTC(year, mon - 1, day)).toLocaleDateString("{{lang}}", {
+          weekday: "short",
+          timeZone: "UTC"
+        });
+        const isMonday = new Date(Date.UTC(year, mon - 1, day)).getUTCDay() === 1;
+        const stateLabel = entry
+          ? entry.closed
+            ? labelClosed
+            : entry.pastDay
+              ? labelPast
+              : entry.available > 0
+                ? entry.available + " " + labelAvail
+                : labelBooked
+          : isMonday
+            ? labelClosed
+            : labelOff;
+        const stateClass = entry
+          ? entry.closed
+            ? "badge-closed"
+            : entry.pastDay
+              ? "badge-past"
+              : entry.available > 0
+                ? "badge-available"
+                : "badge-booked"
+          : isMonday
+            ? "badge-closed"
+            : "badge-off";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "date-pill";
+        btn.dataset.date = iso;
+        const isClickable = entry && !entry.closed && !entry.pastDay;
+        if (!isClickable) {
+          btn.classList.add("disabled");
+          btn.disabled = true;
+        }
+        btn.innerHTML = `
+          <div class="calendar-day">${weekday}</div>
+          <div class="calendar-date">${String(day).padStart(2, "0")}</div>
+          <div class="small d-inline-block mt-1 badge ${stateClass}">${stateLabel}</div>
+        `;
+        if (isClickable) {
+          btn.addEventListener("click", () => {
+            dateInput.value = iso;
+            selectedDateLabel.textContent = iso;
+            dateList.querySelectorAll(".date-pill").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            timeInput.value = "";
+            selectedTimeLabel.textContent = labelSelect;
+            showModalFor(iso);
+          });
+        }
+        dateList.appendChild(btn);
+      }
+
+      prevBtn.disabled = currentMonthIndex === 0;
+      nextBtn.disabled = currentMonthIndex === months.length - 1;
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (currentMonthIndex > 0) {
+        currentMonthIndex -= 1;
+        renderMonth();
+        autoSelectFirst();
+      }
+    });
+    nextBtn.addEventListener("click", () => {
+      if (currentMonthIndex < months.length - 1) {
+        currentMonthIndex += 1;
+        renderMonth();
+        autoSelectFirst();
+      }
+    });
+
+    function autoSelectFirst() {
+      const monthKey = months[currentMonthIndex];
+      const [year, mon] = monthKey ? monthKey.split("-").map(Number) : [];
+      const inMonth = grid.filter(g => {
+        const d = new Date(g.date + "T00:00:00");
+        return d.getFullYear() === year && d.getMonth() + 1 === mon;
+      });
+      const firstAvailable =
+        (inMonth.find(g => g.cells && g.cells.some(c => c.state === "available")) ||
+          inMonth[0] ||
+          grid.find(g => g.cells && g.cells.some(c => c.state === "available")) ||
+          grid[0]);
+      if (!firstAvailable) return;
+      // Preselect labels without opening modal
+      dateInput.value = firstAvailable.date;
+      selectedDateLabel.textContent = firstAvailable.date;
+      const btn = dateList.querySelector(`[data-date="${firstAvailable.date}"]`);
+      if (btn) {
+        dateList.querySelectorAll(".date-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      timeInput.value = "";
+      selectedTimeLabel.textContent = labelSelect;
+    }
+
+    renderMonth();
+    if (window.INITIAL_DATE && window.TOUR_CONFIRM) {
+      const btn = dateList.querySelector(`[data-date="${window.INITIAL_DATE}"]`);
+      if (btn && !btn.disabled) {
+        dateInput.value = window.INITIAL_DATE;
+        selectedDateLabel.textContent = window.INITIAL_DATE;
+        dateList.querySelectorAll(".date-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        timeInput.value = "";
+        selectedTimeLabel.textContent = labelSelect;
+      } else {
+        autoSelectFirst();
+      }
+    } else if (window.INITIAL_DATE) {
+      const btn = dateList.querySelector(`[data-date="${window.INITIAL_DATE}"]`);
+      if (btn && !btn.disabled) {
+        btn.click();
+      } else {
+        autoSelectFirst();
+      }
+    } else {
+      autoSelectFirst();
+    }
+
+    if (window.TOUR_CONFIRM) {
+      $('#confirmModal').modal('show');
+    }
+
+    const tourForm = document.getElementById("tour-form");
+    const errorBox = document.getElementById("tour-error");
+    if (tourForm) {
+      tourForm.addEventListener("submit", function (e) {
+        if (!dateInput.value || !timeInput.value) {
+          e.preventDefault();
+          if (errorBox) {
+            errorBox.style.display = "block";
+            errorBox.textContent = '{{t "tours.errorSelectTime"}}';
+            errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+      });
+    }
+  });
+</script>

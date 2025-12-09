@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{siteTitle}}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+        integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z"
+        crossorigin="anonymous">
+  <style>
+    :root {
+      --ink: #0d1b2a;
+      --paper: #f9fafc;
+      --accent: #e4a11b;
+      --accent-soft: #fff4df;
+      --border: #e4e8f0;
+      --text: #1d2433;
+      --muted: #5a6475;
+      --primary: #0f60c4;
+      --shadow: 0 20px 60px rgba(18, 32, 51, 0.08);
+    }
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(1400px at 20% 20%, rgba(214, 143, 10, 0.08), transparent 40%),
+        radial-gradient(1200px at 80% 0%, rgba(15, 96, 196, 0.06), transparent 35%),
+        linear-gradient(180deg, #fdfdfd 0%, #f4f7fb 60%, #f8fafc 100%);
+      color: var(--text);
+      padding-top: 76px;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: "Playfair Display", Georgia, serif;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+    a {
+      color: var(--ink);
+    }
+    a:hover {
+      color: #0f60c4;
+      text-decoration: none;
+    }
+    .panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    .panel:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 60px rgba(18, 32, 51, 0.12);
+    }
+    .hero {
+      background: linear-gradient(135deg, #fef7ea 0%, #f3f7ff 60%, #eef3ff 100%);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 80px rgba(15, 96, 196, 0.08);
+    }
+    .nav-logo {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      text-transform: uppercase;
+      font-size: 0.95rem;
+    }
+    .badge-soft {
+      background: var(--accent-soft);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 600;
+    }
+    .gallery-img {
+      border-radius: 14px;
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background: #eef2f7;
+      transition: transform 160ms ease;
+    }
+    .gallery-img:hover {
+      transform: scale(1.02);
+    }
+    .event-cover {
+      width: 100%;
+      max-height: 420px;
+      object-fit: contain;
+      background: #f2f4f8;
+      border-radius: 14px;
+    }
+    .navbar-nav .nav-link {
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      padding: 0.5rem 0.75rem;
+    }
+    .navbar {
+      box-shadow: 0 10px 30px rgba(18, 32, 51, 0.06);
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .section-title::before {
+      content: "";
+      width: 46px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), #ffc864);
+      border-radius: 999px;
+    }
+    .text-white {
+      color: var(--ink) !important;
+    }
+    .text-muted {
+      color: var(--muted) !important;
+    }
+    .btn-warning {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .bg-available {
+      background: #f1faf1 !important;
+      color: #1d7a2c !important;
+      font-weight: 600;
+    }
+    .badge-secondary {
+      background: #d9dce3;
+      color: #1d2433;
+    }
+    .badge-light {
+      background: #f5f7fb;
+    }
+    .badge-available {
+      background: #e9f6ec;
+      color: #1d7a2c;
+      font-weight: 700;
+    }
+    .badge-booked {
+      background: #f1f2f5;
+      color: #555b66;
+      font-weight: 700;
+    }
+    .badge-past {
+      background: #eef0f4;
+      color: #9aa3b5;
+      font-weight: 700;
+    }
+    .badge-off {
+      background: #f7f7f9;
+      color: #9aa3b5;
+    }
+    .badge-closed {
+      background: #1d2433;
+      color: #fff;
+      font-weight: 700;
+    }
+    .ratio-box {
+      position: relative;
+      width: 100%;
+      padding-top: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #eef2f7;
+    }
+    .cover-image {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .date-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(60px, 1fr));
+      gap: 8px;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(60px, 1fr));
+      gap: 8px;
+    }
+    .date-pill {
+      width: 100%;
+      background: #f7f9fc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      transition: all 150ms ease;
+      position: relative;
+    }
+    .date-pill:hover {
+      border-color: var(--accent);
+      box-shadow: 0 10px 30px rgba(18, 32, 51, 0.08);
+    }
+    .date-pill.active {
+      background: #fff4df;
+      border-color: var(--accent);
+    }
+    .date-pill.placeholder {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      pointer-events: none;
+      min-height: 64px;
+    }
+    .date-pill.disabled {
+      color: var(--muted);
+      background: #f2f3f6;
+      cursor: not-allowed;
+    }
+    .time-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 60px;
+    }
+    .calendar-day {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .calendar-date {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .time-pill {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: default;
+    }
+    .time-pill-available {
+      cursor: pointer;
+      border-color: #d2e5ff;
+      background: #f6fbff;
+    }
+    .time-pill-available.active {
+      background: #0f60c4;
+      color: #fff;
+      border-color: #0f60c4;
+    }
+    .time-pill-booked {
+      background: #f3f4f6;
+      color: var(--muted);
+    }
+    .time-pill-closed {
+      background: #1d2433;
+      color: #fff;
+    }
+    .time-pill-off {
+      background: #fbfbfb;
+      color: #c2c7d1;
+    }
+    .selected-pill {
+      background: #f5f7fb;
+      border: 1px dashed var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      color: var(--muted);
+    }
+    .calendar-head .btn {
+      padding: 4px 10px;
+      border-radius: 50%;
+    }
+    .weekday-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(60px, 1fr));
+      gap: 8px;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+    .time-panel {
+      display: none;
+    }
+    .btn-outline-light {
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    footer {
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  {{> navigation}}
+
+  <main class="container my-4">
+    {{{body}}}
+  </main>
+
+  {{> footer}}
+
+  <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"
+          integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo"
+          crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"
+          integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+          crossorigin="anonymous"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"
+          integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV"
+          crossorigin="anonymous"></script>
+</body>
+</html>

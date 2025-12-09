@@ -1,0 +1,45 @@
+<section class="panel p-4 mb-4">
+  <div class="section-title">
+    <h3 class="mb-0 text-white">{{t "contact.title"}}</h3>
+  </div>
+  <p class="text-muted mb-2">{{t "contact.message"}}</p>
+</section>
+
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="panel p-3 h-100">
+      <h5 class="text-white">{{t "contact.direct"}}</h5>
+      <p class="text-muted mb-1"><strong class="text-white">{{t "contact.labels.email"}}:</strong> {{contact.email}}</p>
+      <p class="text-muted mb-1"><strong class="text-white">{{t "contact.labels.phone"}}:</strong> {{contact.phone}}</p>
+      <p class="text-muted mb-0"><strong class="text-white">{{t "contact.labels.address"}}:</strong> {{contact.address}}</p>
+    </div>
+  </div>
+  <div class="col-md-6 mb-4">
+    <div class="panel p-3 h-100">
+      <h5 class="text-white">{{t "contact.form"}}</h5>
+      <p class="text-muted">{{t "contact.form.hint"}}</p>
+      {{#if (eq contactStatus "sent")}}
+        <div class="alert alert-success py-2 px-3 mb-3">{{t "contact.sent"}}</div>
+      {{/if}}
+      {{#if (eq contactStatus "fail")}}
+        <div class="alert alert-danger py-2 px-3 mb-3">{{t "contact.failed"}}</div>
+      {{/if}}
+      <form method="POST" action="/contact">
+        <input type="text" name="hp_contact" style="display:none">
+        <div class="form-group">
+          <label class="text-muted">{{t "contact.labels.name"}}</label>
+          <input class="form-control" name="name" type="text" placeholder="{{t 'contact.labels.name'}}" required>
+        </div>
+        <div class="form-group">
+          <label class="text-muted">{{t "contact.labels.email"}}</label>
+          <input class="form-control" name="email" type="email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="text-muted">{{t "contact.labels.message"}}</label>
+          <textarea class="form-control" name="message" rows="3" placeholder="{{t 'contact.labels.message'}}" required></textarea>
+        </div>
+        <button class="btn btn-warning" type="submit">{{t "contact.send"}}</button>
+      </form>
+    </div>
+  </div>
+</div>

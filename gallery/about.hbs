@@ -1,0 +1,62 @@
+<section class="panel p-4 mb-4">
+  <div class="section-title">
+    <h3 class="mb-0 text-white">{{t "nav.about"}}</h3>
+  </div>
+  <p class="text-muted mb-3">{{museumInfo.summary}}</p>
+  <div class="row">
+    <div class="col-md-6">
+      <h5 class="text-white">{{t "about.mission"}}</h5>
+      <p class="text-muted">{{museumInfo.mission}}</p>
+    </div>
+    <div class="col-md-6">
+      <h5 class="text-white">{{t "about.history"}}</h5>
+      {{#if museumInfo.history}}
+        {{#each museumInfo.history}}
+          <p class="text-muted mb-2">{{this}}</p>
+        {{/each}}
+      {{else}}
+        <p class="text-muted">{{t "about.historyFallback"}}</p>
+      {{/if}}
+    </div>
+  </div>
+</section>
+
+<section class="panel p-4 mb-4">
+  <div class="section-title">
+    <h4 class="mb-0 text-white">{{t "about.curatorsStaff"}}</h4>
+  </div>
+  <div class="row">
+    {{#each staff}}
+      <div class="col-md-3 mb-3" id="staff-{{this.dbId}}">
+        <div class="panel p-3 h-100">
+          <img class="gallery-img mb-3" src="{{this.photo}}" alt="{{this.name}}">
+          <h6 class="text-white mb-1">
+            <a class="text-warning" href="/staff/{{this.dbId}}">{{this.name}}</a>
+          </h6>
+          <p class="text-muted small mb-1">{{this.role}} · {{this.discipline}}</p>
+          {{#if this.email}}<small class="text-muted">{{this.email}}</small>{{/if}}
+        </div>
+      </div>
+    {{/each}}
+  </div>
+</section>
+
+<section class="panel p-4 mb-4">
+  <div class="section-title">
+    <h4 class="mb-0 text-white">{{t "about.guides"}}</h4>
+  </div>
+  <div class="row">
+    {{#each guides}}
+      <div class="col-md-4 mb-3">
+        <div class="panel p-3 h-100">
+          <img class="gallery-img mb-3" src="{{this.availability.photo}}" alt="{{this.name}}">
+          <h6 class="text-white mb-1">{{this.name}}</h6>
+          <p class="text-muted small mb-1">{{this.focus}}</p>
+          <p class="text-muted small mb-2">{{#each this.languages}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+          <p class="text-muted small mb-1">{{t "tours.admin.days"}}: {{#each this.availability.days}}<span class="badge-soft d-inline-block mr-1">{{t (concat "weekday." (lowercase this))}}</span>{{/each}}</p>
+          <p class="text-muted small mb-0">{{t "tours.admin.slots"}}: {{#each this.availability.slots}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+        </div>
+      </div>
+    {{/each}}
+  </div>
+</section>
