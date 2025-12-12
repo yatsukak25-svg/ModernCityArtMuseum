@@ -36,6 +36,26 @@ INSERT INTO `museum_info` VALUES (1,'City Modern Art Museum','A living museum of
 UNLOCK TABLES;
 
 --
+-- Dumping data for table `users`
+--
+
+LOCK TABLES `users` WRITE;
+/*!40000 ALTER TABLE `users` DISABLE KEYS */;
+INSERT INTO `users` VALUES (1,'admin','admin123','modern.city.museum@gmail.com','modern.city.museum@gmail.com','admin'),(2,'visitor','visitor123','bozhenayatsuk@gmail.com','bozhenayatsuk@gmail.com','user');
+/*!40000 ALTER TABLE `users` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `user_favorites`
+--
+
+LOCK TABLES `user_favorites` WRITE;
+/*!40000 ALTER TABLE `user_favorites` DISABLE KEYS */;
+INSERT INTO `user_favorites` VALUES (1,2,'light-weavings'),(2,2,'water-signals');
+/*!40000 ALTER TABLE `user_favorites` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Dumping data for table `staff`
 --
 

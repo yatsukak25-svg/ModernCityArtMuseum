@@ -1,17 +1,76 @@
 <section class="panel p-4 mb-4">
   <div class="section-title">
-    <h3 class="mb-0 text-white">Member dashboard</h3>
+    <h3 class="mb-0 text-white">{{t "dashboard.title"}}</h3>
   </div>
-  <p class="text-muted mb-2">Welcome, {{user.name}}. You are signed in as <strong class="text-white">{{user.role}}</strong>.</p>
-  <p class="text-muted mb-3">Use this space for member-only features like saved visits, ticket bookings, or tour reminders.</p>
-  <a class="btn btn-outline-light" href="/events">Browse events</a>
+  <p class="text-muted mb-2">{{t "dashboard.welcome"}}, {{user.name}}. {{t "dashboard.signedIn"}} <strong class="text-white">{{user.role}}</strong>.</p>
+  <p class="text-muted mb-3">{{t "dashboard.usage"}}</p>
+  <a class="btn btn-outline-light" href="/events">{{t "dashboard.browseEvents"}}</a>
 </section>
 
-<section class="panel p-4">
-  <h5 class="text-white mb-2">Planned enhancements</h5>
-  <ul class="text-muted mb-0">
-    <li>Reserve tickets or time slots</li>
-    <li>Save favorite events</li>
-    <li>Request curator-led tours</li>
-  </ul>
+<section class="panel p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="text-white mb-0">{{t "dashboard.bookings"}}</h5>
+    <span class="badge badge-soft px-3 py-2 text-white" style="letter-spacing:0.5px;">{{#if bookings.length}}{{bookings.length}} {{t "dashboard.active"}}{{else}}{{t "dashboard.none"}}{{/if}}</span>
+  </div>
+
+  {{#if bookings.length}}
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>{{t "dashboard.date"}}</th>
+          <th>{{t "dashboard.time"}}</th>
+          <th>{{t "dashboard.guide"}}</th>
+          <th>{{t "dashboard.notes"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each bookings}}
+        <tr>
+          <td>{{this.date}}</td>
+          <td>{{this.time}}</td>
+          <td>{{this.guide_name}}</td>
+          <td class="text-muted">{{#if this.notes}}{{this.notes}}{{else}}—{{/if}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="text-muted mb-0">{{t "dashboard.noBookings"}}</p>
+  {{/if}}
+</section>
+
+<section class="panel p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="text-white mb-0">{{t "dashboard.favorites"}}</h5>
+    <span class="badge badge-soft px-3 py-2 text-white" style="letter-spacing:0.5px;">{{#if favorites.length}}{{favorites.length}} {{t "dashboard.active"}}{{else}}{{t "dashboard.none"}}{{/if}}</span>
+  </div>
+  {{#if favorites.length}}
+    <div class="row">
+      {{#each favorites}}
+        <div class="col-md-6 mb-3">
+          <div class="panel p-3 h-100">
+            <p class="badge-soft mb-2">{{t "nav.events"}}</p>
+            <h6 class="text-white mb-1">{{this.title}}</h6>
+            <p class="text-muted small mb-2">
+              {{#if this.start_date}}{{t "events.starts"}}: {{this.start_date}}{{/if}}
+              {{#if this.end_date}} · {{t "events.ends"}}: {{this.end_date}}{{/if}}
+            </p>
+            <p class="text-muted small mb-3">{{this.description}}</p>
+            <div class="d-flex align-items-center">
+              <a class="btn btn-sm btn-outline-light mr-2" href="/events/{{this.slug}}">{{t "events.readMore"}}</a>
+              <form method="post" action="/favorites/{{this.slug}}">
+                <input type="hidden" name="action" value="remove">
+                <input type="hidden" name="redirect" value="/dashboard">
+                <button class="btn btn-sm btn-outline-light" type="submit">{{t "favorites.remove"}}</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {{/each}}
+    </div>
+  {{else}}
+    <p class="text-muted mb-0">{{t "dashboard.favorites.empty"}}</p>
+  {{/if}}
 </section>

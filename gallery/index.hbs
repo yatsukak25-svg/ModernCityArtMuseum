@@ -184,7 +184,7 @@
     }
     .calendar-grid {
       display: grid;
-      grid-template-columns: repeat(7, minmax(60px, 1fr));
+      grid-template-columns: repeat(7, minmax(52px, 1fr));
       gap: 8px;
     }
     .date-pill {
@@ -210,7 +210,7 @@
       border: none;
       box-shadow: none;
       pointer-events: none;
-      min-height: 64px;
+      min-height: 60px;
     }
     .date-pill.disabled {
       color: var(--muted);
@@ -229,7 +229,7 @@
       letter-spacing: 0.04em;
     }
     .calendar-date {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: var(--ink);
       margin-top: 2px;
@@ -265,6 +265,14 @@
       background: #fbfbfb;
       color: #c2c7d1;
     }
+    .date-pill .badge {
+      white-space: normal;
+      line-height: 1.1;
+      font-size: 0.75rem;
+      padding: 3px 6px;
+      display: inline-block;
+      word-break: break-word;
+    }
     .selected-pill {
       background: #f5f7fb;
       border: 1px dashed var(--border);
@@ -281,7 +289,7 @@
     }
     .weekday-row {
       display: grid;
-      grid-template-columns: repeat(7, minmax(60px, 1fr));
+      grid-template-columns: repeat(7, minmax(52px, 1fr));
       gap: 8px;
       margin-bottom: 6px;
       color: var(--muted);
@@ -298,6 +306,34 @@
     }
     footer {
       color: var(--muted);
+    }
+    @media (max-width: 576px) {
+      .calendar-head {
+        gap: 8px;
+      }
+      .calendar-grid {
+        grid-template-columns: repeat(7, minmax(44px, 1fr));
+        gap: 6px;
+      }
+      .weekday-row {
+        grid-template-columns: repeat(7, minmax(44px, 1fr));
+        gap: 6px;
+        font-size: 0.75rem;
+      }
+      .date-pill {
+        padding: 8px 6px;
+        border-radius: 8px;
+      }
+      .date-pill.placeholder {
+        min-height: 48px;
+      }
+      .calendar-date {
+        font-size: 0.95rem;
+      }
+      .date-pill .badge {
+        font-size: 0.7rem;
+        padding: 2px 5px;
+      }
     }
   </style>
 </head>

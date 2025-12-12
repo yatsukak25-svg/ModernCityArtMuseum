@@ -263,6 +263,24 @@ async function updateGuide(id, { name, languages, focus, availability, photo }) 
   );
 }
 
+async function getUserByCredentials(username, password) {
+  if (!username || !password) return null;
+  const [rows] = await pool.query(
+    "SELECT id, username, password, role, name, email FROM users WHERE username = ? LIMIT 1",
+    [username]
+  );
+  if (!rows.length) return null;
+  const row = rows[0];
+  if (row.password !== password) return null;
+  return {
+    id: row.id,
+    username: row.username,
+    role: row.role || "user",
+    name: row.name || row.username,
+    email: row.email
+  };
+}
+
 async function addBooking({ guide_id, date, time, name, email, notes }) {
   await pool.query(
     "INSERT INTO tour_bookings (guide_id, date, time, name, email, notes) VALUES (?, ?, ?, ?, ?, ?)",
@@ -303,6 +321,76 @@ async function getAllBookings(limit = 50) {
   }));
 }
 
+async function getBookingsByEmail(email, lang = "en") {
+  if (!email) return [];
+  const [rows] = await pool.query(
+    `SELECT b.*,
+            COALESCE(t.value, g.name) AS guide_name
+     FROM tour_bookings b
+     LEFT JOIN tour_guides g ON g.id = b.guide_id
+     LEFT JOIN translations t
+       ON t.entity_type = 'tour_guides'
+       AND t.entity_id = CAST(b.guide_id AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_general_ci
+       AND t.field = 'name'
+       AND t.lang = ?
+     WHERE b.email = ?
+     ORDER BY b.date DESC, b.time DESC`,
+    [lang, email]
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    guide_id: row.guide_id,
+    guide_name: row.guide_name,
+    date: row.date ? row.date.toISOString().slice(0, 10) : "",
+    time: row.time,
+    name: row.name,
+    email: row.email,
+    notes: row.notes
+  }));
+}
+
+async function addFavorite(user_id, event_slug) {
+  await pool.query(
+    "INSERT IGNORE INTO user_favorites (user_id, event_slug) VALUES (?, ?)",
+    [user_id, event_slug]
+  );
+}
+
+async function removeFavorite(user_id, event_slug) {
+  await pool.query("DELETE FROM user_favorites WHERE user_id = ? AND event_slug = ?", [user_id, event_slug]);
+}
+
+async function getFavoriteSlugs(user_id) {
+  if (!user_id) return [];
+  const [rows] = await pool.query("SELECT event_slug FROM user_favorites WHERE user_id = ?", [user_id]);
+  return rows.map((row) => row.event_slug);
+}
+
+async function getFavoriteEvents(user_id, lang = "en") {
+  const slugs = await getFavoriteSlugs(user_id);
+  if (!slugs.length) return [];
+  const [eventRows] = await pool.query(
+    `SELECT * FROM events WHERE slug IN (${slugs.map(() => "?").join(",")})`,
+    slugs
+  );
+  const [translations] = await pool.query(
+    `SELECT * FROM translations WHERE entity_type='events' AND entity_id IN (${slugs.map(() => "?").join(",")})`,
+    slugs
+  );
+  const tMap = buildTranslationMap(translations);
+  return eventRows
+    .map((row) => ({
+      ...row,
+      slug: row.slug || row.id.toString(),
+      start_date: row.start_date ? row.start_date.toISOString().slice(0, 10) : null,
+      end_date: row.end_date ? row.end_date.toISOString().slice(0, 10) : null,
+      title: pickTranslation(tMap, "events", row.slug || row.id, "title", lang, row.title),
+      description: pickTranslation(tMap, "events", row.slug || row.id, "description", lang, row.description),
+      content: pickTranslation(tMap, "events", row.slug || row.id, "content", lang, row.content)
+    }))
+    .sort((a, b) => (a.start_date || "").localeCompare(b.start_date || ""));
+}
+
 async function deleteBooking(id) {
   await pool.query("DELETE FROM tour_bookings WHERE id = ?", [id]);
 }
@@ -322,9 +410,15 @@ module.exports = {
   addGuide,
   updateGuide,
   deleteGuide,
+  getUserByCredentials,
   addBooking,
   getBookingsForGuide,
   getAllBookings,
+  getBookingsByEmail,
+  addFavorite,
+  removeFavorite,
+  getFavoriteSlugs,
+  getFavoriteEvents,
   deleteBooking,
   pool
 };

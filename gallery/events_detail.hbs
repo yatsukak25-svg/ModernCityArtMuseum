@@ -25,7 +25,20 @@
           </p>
         {{/if}}
       </div>
-      <a class="btn btn-outline-light" href="/events">{{t "nav.events"}}</a>
+      <div class="d-flex align-items-center">
+        {{#if auth}}
+          <form class="mr-2" method="post" action="/favorites/{{event.slug}}">
+            <input type="hidden" name="redirect" value="/events/{{event.slug}}">
+            {{#if event.isFavorite}}
+              <input type="hidden" name="action" value="remove">
+              <button class="btn btn-outline-light" type="submit">{{t "favorites.remove"}}</button>
+            {{else}}
+              <button class="btn btn-warning" type="submit">{{t "favorites.add"}}</button>
+            {{/if}}
+          </form>
+        {{/if}}
+        <a class="btn btn-outline-light" href="/events">{{t "nav.events"}}</a>
+      </div>
     </div>
   </section>
 

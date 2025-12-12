@@ -215,11 +215,6 @@ async function sendContactEmail({ fromEmail, name, message, museumEmail, lang })
   });
 }
 
-const users = [
-  { username: "admin", password: "admin123", role: "admin", name: "Administrator" },
-  { username: "visitor", password: "visitor123", role: "user", name: "Guest Visitor" }
-];
-
 const sessions = new Map();
 
 function slugify(text) {
@@ -724,21 +719,33 @@ app.get("/login", (req, res) => {
   res.render("login.hbs", { layout: "index" });
 });
 
-app.post("/login", (req, res) => {
+app.post("/login", async (req, res) => {
   const { username, password } = req.body;
-  const user = users.find((u) => u.username === username && u.password === password);
-
-  if (!user) {
-    return res.status(401).render("login.hbs", {
+  try {
+    const user = await dataService.getUserByCredentials(username, password);
+    if (!user) {
+      return res.status(401).render("login.hbs", {
+        layout: "index",
+        error: "Invalid username or password"
+      });
+    }
+    const token = crypto.randomBytes(16).toString("hex");
+    sessions.set(token, {
+      id: user.id,
+      username: user.username,
+      role: user.role,
+      name: user.name,
+      email: user.email
+    });
+    res.cookie("session", token, { httpOnly: true, sameSite: "lax" });
+    res.redirect(user.role === "admin" ? "/admin" : "/dashboard");
+  } catch (err) {
+    console.error("Login failed", err);
+    res.status(500).render("login.hbs", {
       layout: "index",
-      error: "Invalid username or password"
+      error: "Unable to sign in right now"
     });
   }
-
-  const token = crypto.randomBytes(16).toString("hex");
-  sessions.set(token, { username: user.username, role: user.role, name: user.name });
-  res.cookie("session", token, { httpOnly: true, sameSite: "lax" });
-  res.redirect(user.role === "admin" ? "/admin" : "/dashboard");
 });
 
 app.post("/logout", (req, res) => {
@@ -751,11 +758,41 @@ app.post("/logout", (req, res) => {
   res.redirect("/");
 });
 
-app.get("/dashboard", requireAuth, (req, res) => {
-  res.render("dashboard.hbs", {
-    layout: "index",
-    user: req.user
-  });
+app.post("/favorites/:slug", requireAuth, async (req, res) => {
+  const { slug } = req.params;
+  const { action } = req.body;
+  const redirect = req.body.redirect || req.get("referer") || "/events";
+  try {
+    const event = await dataService.getEventBySlug(slug, req.lang);
+    if (!event) {
+      return res.redirect(redirect);
+    }
+    if (action === "remove") {
+      await dataService.removeFavorite(req.user.id, slug);
+    } else {
+      await dataService.addFavorite(req.user.id, slug);
+    }
+    res.redirect(redirect);
+  } catch (err) {
+    console.error("Favorite toggle failed", err);
+    res.redirect(redirect);
+  }
+});
+
+app.get("/dashboard", requireAuth, async (req, res) => {
+  try {
+    const bookings = await dataService.getBookingsByEmail(req.user.email, req.lang);
+    const favorites = await dataService.getFavoriteEvents(req.user.id, req.lang);
+    res.render("dashboard.hbs", {
+      layout: "index",
+      user: req.user,
+      bookings,
+      favorites
+    });
+  } catch (err) {
+    console.error("Dashboard load failed", err);
+    res.status(500).send("Unable to load dashboard");
+  }
 });
 
 function buildTranslationLookup(rows) {

@@ -29,7 +29,20 @@
               {{/if}}
             </p>
             <p class="text-muted small">{{this.description}}</p>
-            <a class="text-warning" href="/events/{{this.slug}}">{{t "events.readMore"}}</a>
+            <div class="d-flex align-items-center flex-wrap mt-3" style="gap: 8px;">
+              <a class="btn btn-sm btn-outline-light" href="/events/{{this.slug}}">{{t "events.readMore"}}</a>
+              {{#if ../auth}}
+                <form class="d-inline" method="post" action="/favorites/{{this.slug}}">
+                  <input type="hidden" name="redirect" value="/events">
+                  {{#if this.isFavorite}}
+                    <input type="hidden" name="action" value="remove">
+                    <button class="btn btn-sm btn-outline-warning px-3" type="submit">{{t "favorites.remove"}}</button>
+                  {{else}}
+                    <button class="btn btn-sm btn-warning px-3" type="submit">{{t "favorites.add"}}</button>
+                  {{/if}}
+                </form>
+              {{/if}}
+            </div>
           </div>
         </div>
       {{/each}}
@@ -63,7 +76,20 @@
               {{/if}}
             </p>
             <p class="text-muted small">{{this.description}}</p>
-            <a class="text-warning" href="/events/{{this.slug}}">{{t "events.readMore"}}</a>
+            <div class="d-flex align-items-center flex-wrap mt-3" style="gap: 8px;">
+              <a class="btn btn-sm btn-outline-light" href="/events/{{this.slug}}">{{t "events.readMore"}}</a>
+              {{#if ../auth}}
+                <form class="d-inline" method="post" action="/favorites/{{this.slug}}">
+                  <input type="hidden" name="redirect" value="/events">
+                  {{#if this.isFavorite}}
+                    <input type="hidden" name="action" value="remove">
+                    <button class="btn btn-sm btn-outline-warning px-3" type="submit">{{t "favorites.remove"}}</button>
+                  {{else}}
+                    <button class="btn btn-sm btn-warning px-3" type="submit">{{t "favorites.add"}}</button>
+                  {{/if}}
+                </form>
+              {{/if}}
+            </div>
           </div>
         </div>
       {{/each}}
@@ -97,7 +123,20 @@
               {{/if}}
             </p>
             <p class="text-muted small">{{this.description}}</p>
-            <a class="text-warning" href="/events/{{this.slug}}">{{t "events.readMore"}}</a>
+            <div class="d-flex align-items-center flex-wrap mt-3" style="gap: 8px;">
+              <a class="btn btn-sm btn-outline-light" href="/events/{{this.slug}}">{{t "events.readMore"}}</a>
+              {{#if ../auth}}
+                <form class="d-inline" method="post" action="/favorites/{{this.slug}}">
+                  <input type="hidden" name="redirect" value="/events">
+                  {{#if this.isFavorite}}
+                    <input type="hidden" name="action" value="remove">
+                    <button class="btn btn-sm btn-outline-warning px-3" type="submit">{{t "favorites.remove"}}</button>
+                  {{else}}
+                    <button class="btn btn-sm btn-warning px-3" type="submit">{{t "favorites.add"}}</button>
+                  {{/if}}
+                </form>
+              {{/if}}
+            </div>
           </div>
         </div>
       {{/each}}

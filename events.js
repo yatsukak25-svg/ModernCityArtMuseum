@@ -3,6 +3,7 @@ module.exports = function events(app, dataService) {
     const data = await dataService.loadAll(req.lang);
     const staff = data.staff || [];
     const eventsRaw = await dataService.getEvents(req.lang);
+    const favoriteSlugs = req.user ? new Set(await dataService.getFavoriteSlugs(req.user.id)) : new Set();
 
     const events = eventsRaw.map((ev) => {
       const match = staff.find(
@@ -15,7 +16,8 @@ module.exports = function events(app, dataService) {
       return {
         ...ev,
         authorLink: match ? `/staff/${match.dbId || match.id}` : null,
-        authorDisplay: match ? match.name : ev.author
+        authorDisplay: match ? match.name : ev.author,
+        isFavorite: favoriteSlugs.has(ev.slug)
       };
     });
 
@@ -49,6 +51,7 @@ module.exports = function events(app, dataService) {
     const data = await dataService.loadAll(req.lang);
     const staff = data.staff || [];
     const eventRaw = await dataService.getEventBySlug(req.params.slug, req.lang);
+    const favoriteSlugs = req.user ? new Set(await dataService.getFavoriteSlugs(req.user.id)) : new Set();
     const match = eventRaw
       ? staff.find(
           (s) =>
@@ -63,7 +66,8 @@ module.exports = function events(app, dataService) {
       ? {
           ...eventRaw,
           authorLink: match ? `/staff/${match.dbId || match.id}` : null,
-          authorDisplay: match ? match.name : eventRaw.author
+          authorDisplay: match ? match.name : eventRaw.author,
+          isFavorite: favoriteSlugs.has(eventRaw.slug)
         }
       : null;
     if (!event) {
